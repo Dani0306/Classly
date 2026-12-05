@@ -4,6 +4,9 @@ import { EllipsisIcon, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Class } from "@/types";
 import { useDeleteClass } from "@/hooks/classes/useDeleteClass";
+import { useModal } from "@/providers/AppModalProvider";
+import ModalContainer from "../modal/ModalContainer";
+import CreateClassModal from "./CreateClassModal";
 
 const ClassDropDownMenu = ({ item }: { item: Class }) => {
   const [open, setOpen] = useState(false);
@@ -20,6 +23,16 @@ const ClassDropDownMenu = ({ item }: { item: Class }) => {
   }, []);
 
   const { handleDelete } = useDeleteClass(item);
+  const { openModal } = useModal();
+
+  const handleEdit = () => {
+    setOpen(false);
+    openModal(
+      <ModalContainer size="lg">
+        <CreateClassModal classContent={item} />
+      </ModalContainer>,
+    );
+  };
 
   return (
     <div ref={menuRef} className="relative">
@@ -34,8 +47,16 @@ const ClassDropDownMenu = ({ item }: { item: Class }) => {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-8 z-50 w-44 bg-surface rounded-[3px] shadow-lg border border-border overflow-hidden">
-          <button className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-gray-50 transition-colors">
+        <div
+          // The card behind opens the class on click, so keep clicks in here.
+          onClick={(e) => e.stopPropagation()}
+          className="absolute right-0 top-8 z-50 w-44 bg-surface rounded-[3px] shadow-lg border border-border overflow-hidden"
+        >
+          <button
+            type="button"
+            onClick={handleEdit}
+            className="cursor-pointer w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-gray-50 transition-colors"
+          >
             <Pencil className="size-4 text-muted-foreground" />
             Edit
           </button>
